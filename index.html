@@ -44,7 +44,22 @@
         <img src="assets/scene4-final.png" alt="" class="scene-image" draggable="false" />
         <div id="finalName" class="final-name" aria-label="Birthday recipient name"></div>
         <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
-        <button id="replayButton" class="replay-button" type="button">Replay</button>
+        <button id="readMessageButton" class="replay-button" type="button">Read Your Message</button>
+      </section>
+
+      <section class="scene scene-5" data-scene="5" aria-label="Your birthday message">
+        <img src="assets/scene5-message.png" alt="" class="scene-image" draggable="false" />
+        <div class="message-area">
+          <div class="message-content">
+            <p id="messageGreeting" class="message-greeting"></p>
+            <p id="messageBody" class="message-body"></p>
+            <p class="message-signoff">
+              <span>With love,</span>
+              <span id="messageSender" class="message-sender"></span>
+            </p>
+          </div>
+        </div>
+        <button id="replayButton" class="replay-button scene-5-replay" type="button">Replay</button>
       </section>
     </main>
 

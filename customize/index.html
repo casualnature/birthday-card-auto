@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create Your Birthday Card</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #422b38;
+        background: #fff5fa;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 0;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px 16px;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(255, 196, 220, 0.72), transparent 28%),
+          radial-gradient(circle at 90% 22%, rgba(207, 226, 255, 0.68), transparent 26%),
+          linear-gradient(180deg, #fff9fc, #fff1f7);
+      }
+
+      main {
+        width: min(100%, 560px);
+        margin: 0 auto;
+      }
+
+      .panel {
+        padding: clamp(22px, 6vw, 38px);
+        border: 1px solid rgba(207, 116, 157, 0.2);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 18px 50px rgba(128, 61, 91, 0.13);
+      }
+
+      h1 {
+        margin: 0;
+        color: #a82d67;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.8rem, 8vw, 2.55rem);
+        line-height: 1.12;
+        text-align: center;
+      }
+
+      .intro {
+        margin: 14px auto 28px;
+        color: #6e5260;
+        font-size: 1rem;
+        line-height: 1.55;
+        text-align: center;
+      }
+
+      .field {
+        margin-top: 22px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 750;
+      }
+
+      input,
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 52px;
+        padding: 13px 14px;
+        border: 2px solid #e3c3d2;
+        border-radius: 13px;
+        background: #ffffff;
+        color: #36212c;
+        font: inherit;
+        font-size: 16px;
+        line-height: 1.45;
+        outline: none;
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      textarea {
+        min-height: 150px;
+        resize: vertical;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: #d34f8d;
+        box-shadow: 0 0 0 4px rgba(211, 79, 141, 0.13);
+      }
+
+      input[aria-invalid="true"],
+      textarea[aria-invalid="true"] {
+        border-color: #b42318;
+      }
+
+      .field-meta {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 24px;
+        margin-top: 6px;
+      }
+
+      .error {
+        margin: 0;
+        color: #b42318;
+        font-size: 0.88rem;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+
+      .counter {
+        flex: 0 0 auto;
+        margin: 0 0 0 auto;
+        color: #806875;
+        font-size: 0.86rem;
+      }
+
+      button {
+        width: 100%;
+        min-height: 52px;
+        margin-top: 28px;
+        padding: 13px 20px;
+        border: 0;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #dd4b91, #b92f70);
+        color: #ffffff;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 800;
+        line-height: 1.2;
+        box-shadow: 0 9px 22px rgba(174, 43, 104, 0.22);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      button:focus-visible {
+        outline: 3px solid rgba(168, 45, 103, 0.3);
+        outline-offset: 3px;
+      }
+
+      button:active {
+        transform: scale(0.985);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .preview-card {
+        margin-top: 28px;
+        padding: clamp(24px, 7vw, 40px);
+        border: 1px solid #ead1dc;
+        border-radius: 18px;
+        background: #fffcf8;
+        box-shadow: inset 0 0 35px rgba(239, 204, 181, 0.17);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.03rem, 4.8vw, 1.22rem);
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+      }
+
+      .preview-card p {
+        margin: 0;
+      }
+
+      .preview-greeting {
+        margin-bottom: 1.3em !important;
+        font-weight: 700;
+      }
+
+      .preview-message {
+        white-space: pre-wrap;
+      }
+
+      .preview-signoff {
+        display: flex;
+        flex-direction: column;
+        margin-top: 1.3em !important;
+      }
+
+      .secondary-button {
+        border: 2px solid #c53a7b;
+        background: #ffffff;
+        color: #a82d67;
+        box-shadow: none;
+      }
+
+      .gift-link-label {
+        display: block;
+        margin-top: 28px;
+      }
+
+      .gift-link-output {
+        max-width: 100%;
+        min-height: 96px;
+        background: #fffafc;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.86rem;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      .copy-status {
+        min-height: 24px;
+        margin: 10px 4px 0;
+        color: #287348;
+        font-size: 0.9rem;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      @media (max-width: 380px) {
+        body {
+          padding: 14px 10px;
+        }
+
+        .panel {
+          border-radius: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="formView" class="panel" aria-labelledby="pageTitle">
+        <h1 id="pageTitle">Create Your Birthday Card</h1>
+        <p class="intro">Enter the details below to personalize your interactive birthday card.</p>
+
+        <form id="customizeForm" novalidate>
+          <div class="field">
+            <label for="recipientName">Recipient's Name</label>
+            <input
+              id="recipientName"
+              name="recipientName"
+              type="text"
+              maxlength="30"
+              autocomplete="off"
+              required
+              aria-describedby="recipientError"
+            />
+            <div class="field-meta">
+              <p id="recipientError" class="error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">Your Message</label>
+            <textarea
+              id="message"
+              name="message"
+              maxlength="200"
+              required
+              aria-describedby="messageError messageCounter"
+            >Wishing you a wonderful birthday filled with happiness, laughter, and beautiful memories.</textarea>
+            <div class="field-meta">
+              <p id="messageError" class="error" role="alert"></p>
+              <p id="messageCounter" class="counter" aria-live="polite">0 / 200</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="senderName">Your Name</label>
+            <input
+              id="senderName"
+              name="senderName"
+              type="text"
+              maxlength="40"
+              autocomplete="name"
+              required
+              aria-describedby="senderError"
+            />
+            <div class="field-meta">
+              <p id="senderError" class="error" role="alert"></p>
+            </div>
+          </div>
+
+          <button type="submit">Preview Your Message</button>
+        </form>
+      </section>
+
+      <section id="previewView" class="panel" tabindex="-1" aria-labelledby="previewTitle" hidden>
+        <h1 id="previewTitle">Your Message Preview</h1>
+        <div class="preview-card">
+          <p id="previewGreeting" class="preview-greeting"></p>
+          <p id="previewMessage" class="preview-message"></p>
+          <p class="preview-signoff">
+            <span>With love,</span>
+            <span id="previewSender"></span>
+          </p>
+        </div>
+        <button id="openCardButton" type="button">Open Card Preview</button>
+        <button id="createGiftLinkButton" type="button">Create Gift Link</button>
+        <button id="editButton" class="secondary-button" type="button">Edit Details</button>
+      </section>
+
+      <section id="giftLinkView" class="panel" tabindex="-1" aria-labelledby="giftLinkTitle" hidden>
+        <h1 id="giftLinkTitle">Your Gift Link Is Ready!</h1>
+        <label class="gift-link-label" for="giftLinkOutput">Your Gift Link</label>
+        <textarea id="giftLinkOutput" class="gift-link-output" readonly></textarea>
+        <button id="copyGiftLinkButton" type="button">Copy Gift Link</button>
+        <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
+        <button id="openGiftCardButton" type="button">Open Gift Card</button>
+        <button id="giftEditButton" class="secondary-button" type="button">Edit Details</button>
+        <button id="newCardButton" class="secondary-button" type="button">Create a New Card</button>
+      </section>
+    </main>
+
+    <script>
+      const formView = document.getElementById("formView");
+      const previewView = document.getElementById("previewView");
+      const form = document.getElementById("customizeForm");
+      const recipientName = document.getElementById("recipientName");
+      const message = document.getElementById("message");
+      const senderName = document.getElementById("senderName");
+      const messageCounter = document.getElementById("messageCounter");
+      const defaultMessage =
+        "Wishing you a wonderful birthday filled with happiness, laughter, and beautiful memories.";
+      const openCardButton = document.getElementById("openCardButton");
+      const createGiftLinkButton = document.getElementById("createGiftLinkButton");
+      const editButton = document.getElementById("editButton");
+      const giftLinkView = document.getElementById("giftLinkView");
+      const giftLinkOutput = document.getElementById("giftLinkOutput");
+      const copyGiftLinkButton = document.getElementById("copyGiftLinkButton");
+      const copyStatus = document.getElementById("copyStatus");
+      const openGiftCardButton = document.getElementById("openGiftCardButton");
+      const giftEditButton = document.getElementById("giftEditButton");
+      const newCardButton = document.getElementById("newCardButton");
+
+      const fields = [
+        {
+          input: recipientName,
+          error: document.getElementById("recipientError"),
+          requiredMessage: "Please enter the recipient's name.",
+          maximumMessage: "Recipient's name must be 30 characters or fewer.",
+          maximumLength: 30
+        },
+        {
+          input: message,
+          error: document.getElementById("messageError"),
+          requiredMessage: "Please enter your message.",
+          maximumMessage: "Your message must be 200 characters or fewer.",
+          maximumLength: 200
+        },
+        {
+          input: senderName,
+          error: document.getElementById("senderError"),
+          requiredMessage: "Please enter your name.",
+          maximumMessage: "Your name must be 40 characters or fewer.",
+          maximumLength: 40
+        }
+      ];
+
+      function updateMessageCounter() {
+        messageCounter.textContent = `${message.value.length} / 200`;
+      }
+
+      function validateField(field) {
+        const value = field.input.value;
+        const isPresent = value.trim().length > 0;
+        const isWithinLimit = value.length <= field.maximumLength;
+        const isValid = isPresent && isWithinLimit;
+
+        if (!isPresent) {
+          field.error.textContent = field.requiredMessage;
+        } else if (!isWithinLimit) {
+          field.error.textContent = field.maximumMessage;
+        } else {
+          field.error.textContent = "";
+        }
+
+        field.input.setAttribute("aria-invalid", String(!isValid));
+        return isValid;
+      }
+
+      function showPreview() {
+        document.getElementById("previewGreeting").textContent = `Dear ${recipientName.value.trim()},`;
+        document.getElementById("previewMessage").textContent = message.value.trim();
+        document.getElementById("previewSender").textContent = senderName.value.trim();
+
+        formView.hidden = true;
+        previewView.hidden = false;
+        previewView.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function encodeBase64Url(value) {
+        const bytes = new TextEncoder().encode(value);
+        let binary = "";
+
+        bytes.forEach((byte) => {
+          binary += String.fromCharCode(byte);
+        });
+
+        return btoa(binary)
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/g, "");
+      }
+
+      function createGiftUrl() {
+        const giftData = {
+          v: 1,
+          recipientName: recipientName.value.trim(),
+          message: message.value.trim(),
+          senderName: senderName.value.trim()
+        };
+        const encodedData = encodeBase64Url(JSON.stringify(giftData));
+        const giftUrl = new URL("../index.html", window.location.href);
+
+        giftUrl.hash = `d=${encodedData}`;
+        return giftUrl.href;
+      }
+
+      function returnToForm() {
+        previewView.hidden = true;
+        giftLinkView.hidden = true;
+        formView.hidden = false;
+        recipientName.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function selectGiftLinkForManualCopy() {
+        giftLinkOutput.focus();
+        giftLinkOutput.select();
+        giftLinkOutput.setSelectionRange(0, giftLinkOutput.value.length);
+        copyStatus.textContent = "Please copy the selected link manually.";
+      }
+
+      async function copyGiftLink() {
+        copyStatus.textContent = "";
+
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          selectGiftLinkForManualCopy();
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(giftLinkOutput.value);
+          copyStatus.textContent = "Gift link copied!";
+        } catch (error) {
+          selectGiftLinkForManualCopy();
+        }
+      }
+
+      function resetForNewCard() {
+        recipientName.value = "";
+        message.value = defaultMessage;
+        senderName.value = "";
+        giftLinkOutput.value = "";
+        copyStatus.textContent = "";
+
+        fields.forEach((field) => {
+          field.error.textContent = "";
+          field.input.setAttribute("aria-invalid", "false");
+        });
+
+        try {
+          sessionStorage.removeItem("recipientName");
+          sessionStorage.removeItem("message");
+          sessionStorage.removeItem("senderName");
+        } catch (error) {
+          console.warn("Temporary preview data could not be cleared.", error);
+        }
+
+        updateMessageCounter();
+        returnToForm();
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const validity = fields.map(validateField);
+        const firstInvalidIndex = validity.indexOf(false);
+
+        if (firstInvalidIndex !== -1) {
+          fields[firstInvalidIndex].input.focus();
+          return;
+        }
+
+        showPreview();
+      });
+
+      fields.forEach((field) => {
+        field.input.addEventListener("input", () => {
+          if (field.input.getAttribute("aria-invalid") === "true") {
+            validateField(field);
+          }
+        });
+      });
+
+      message.addEventListener("input", updateMessageCounter);
+
+      openCardButton.addEventListener("click", () => {
+        sessionStorage.setItem("recipientName", recipientName.value.trim());
+        sessionStorage.setItem("message", message.value.trim());
+        sessionStorage.setItem("senderName", senderName.value.trim());
+        window.open("../index.html?preview=1", "_blank");
+      });
+
+      createGiftLinkButton.addEventListener("click", () => {
+        giftLinkOutput.value = createGiftUrl();
+        copyStatus.textContent = "";
+        previewView.hidden = true;
+        giftLinkView.hidden = false;
+        giftLinkView.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      openGiftCardButton.addEventListener("click", () => {
+        window.open(giftLinkOutput.value, "_blank");
+      });
+
+      copyGiftLinkButton.addEventListener("click", copyGiftLink);
+
+      newCardButton.addEventListener("click", () => {
+        const shouldReset = window.confirm("Start a new card? Your current details will be cleared.");
+
+        if (shouldReset) {
+          resetForNewCard();
+        }
+      });
+
+      editButton.addEventListener("click", returnToForm);
+      giftEditButton.addEventListener("click", returnToForm);
+
+      updateMessageCounter();
+    </script>
+  </body>
+</html>

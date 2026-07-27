@@ -202,19 +202,24 @@ button {
 .final-name {
   position: absolute;
   z-index: 5;
-  top: 48.5%;
+  top: 49%;
   left: 50%;
   width: 82%;
   max-width: 82%;
+  height: 11.5%;
   margin: 0 auto;
   color: #ff4fa0;
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 800;
-  line-height: 1;
+  line-height: 0.96;
   letter-spacing: 0;
   text-align: center;
-  white-space: nowrap;
-  overflow-wrap: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   text-wrap: balance;
   text-shadow:
     0 3px 0 rgba(255, 255, 255, 0.92),
@@ -224,24 +229,6 @@ button {
     0 8px 18px rgba(179, 47, 116, 0.2);
   transform: translateX(-50%);
   pointer-events: none;
-}
-
-.final-name.name-short {
-  font-size: clamp(3.5rem, calc(var(--card-width) * 0.155), 4.35rem);
-}
-
-.final-name.name-medium {
-  font-size: clamp(2.8rem, calc(var(--card-width) * 0.127), 3.55rem);
-}
-
-.final-name.name-long {
-  font-size: clamp(2.3rem, calc(var(--card-width) * 0.101), 2.9rem);
-}
-
-.final-name.name-extra-long {
-  font-size: clamp(1.8rem, calc(var(--card-width) * 0.079), 2.4rem);
-  white-space: normal;
-  line-height: 1;
 }
 
 .replay-button {
@@ -269,6 +256,68 @@ button {
 
 .replay-button:active {
   transform: translateX(-50%) scale(0.96);
+}
+
+/* Scene 5's outer area matches the artwork's white panel and centers all copy. */
+.message-area {
+  position: absolute;
+  z-index: 5;
+  top: 20%;
+  left: 50%;
+  width: 64%;
+  height: 56%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+}
+
+.message-content {
+  width: 100%;
+  max-height: 100%;
+  color: #49323d;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.84rem, calc(var(--card-width) * 0.044), 1.08rem);
+  line-height: 1.42;
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.message-area.is-long .message-content {
+  line-height: 1.42;
+}
+
+.message-content p {
+  margin: 0;
+}
+
+.message-greeting {
+  margin-bottom: 0.9em !important;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.message-body {
+  white-space: pre-wrap;
+}
+
+.message-signoff {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1em !important;
+}
+
+.message-area.is-long .message-signoff {
+  margin-top: 1em !important;
+}
+
+.message-sender {
+  overflow-wrap: anywhere;
+}
+
+.scene-5-replay {
+  bottom: max(4%, env(safe-area-inset-bottom));
 }
 
 .confetti-layer {
@@ -338,6 +387,7 @@ button {
   .scene-1.is-active .scene-image,
   .scene-2.is-active .scene-image,
   .scene-4.is-active .scene-image,
+  .scene-5.is-active .scene-image,
   .tap-pulse,
   .confetti {
     animation-duration: 1ms;
@@ -346,5 +396,36 @@ button {
 
   .note-cover.is-open {
     transform: scale(0.98);
+  }
+}
+
+@media (max-height: 600px) {
+  .message-area {
+    top: 19%;
+    width: 66%;
+    height: 56%;
+  }
+
+  .message-content {
+    font-size: clamp(0.72rem, calc(var(--card-width) * 0.041), 0.9rem);
+    line-height: 1.4;
+  }
+
+  .message-area.is-long .message-content {
+    line-height: 1.45;
+  }
+
+  .message-greeting {
+    margin-bottom: 0.9em !important;
+  }
+
+  .message-signoff {
+    margin-top: 0.9em !important;
+  }
+
+  .scene-5-replay {
+    min-height: 36px;
+    padding: 8px 18px;
+    font-size: 14px;
   }
 }

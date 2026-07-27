@@ -1,23 +1,117 @@
 // ==============================
-// お客さんの名前はここを書き換える
-// 例: "Emily" → "Sarah"
-// 長い名前でも自動で文字サイズを調整します
+// お客さん向けの内容はここを書き換える
+// メッセージ内の改行もそのまま表示されます
 // ==============================
-const cardData = {
-  recipientName: "Emily" // ← お客さんの名前はここを書き換える
+const defaultCardData = {
+  recipientName: "Emily",
+  message: "Wishing you a wonderful birthday filled with happiness, laughter, and beautiful memories.",
+  senderName: "Sarah"
 };
+
+const cardDataLimits = {
+  recipientName: 30,
+  message: 200,
+  senderName: 40
+};
+
+function isValidCardData(data) {
+  return (
+    data &&
+    typeof data.recipientName === "string" &&
+    data.recipientName.trim().length > 0 &&
+    data.recipientName.length <= cardDataLimits.recipientName &&
+    typeof data.message === "string" &&
+    data.message.trim().length > 0 &&
+    data.message.length <= cardDataLimits.message &&
+    typeof data.senderName === "string" &&
+    data.senderName.trim().length > 0 &&
+    data.senderName.length <= cardDataLimits.senderName
+  );
+}
+
+function normalizeCardData(data) {
+  return {
+    recipientName: data.recipientName.trim(),
+    message: data.message.trim(),
+    senderName: data.senderName.trim()
+  };
+}
+
+function decodeBase64Url(value) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const paddedBase64 = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+  const binary = atob(paddedBase64);
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
+function loadCardData() {
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+
+  if (hashParams.has("d")) {
+    try {
+      const encodedData = hashParams.get("d");
+
+      if (!encodedData || encodedData.length > 2000 || !/^[A-Za-z0-9_-]+$/.test(encodedData)) {
+        return { ...defaultCardData };
+      }
+
+      const giftData = JSON.parse(decodeBase64Url(encodedData));
+
+      if (giftData.v === 1 && isValidCardData(giftData)) {
+        return normalizeCardData(giftData);
+      }
+    } catch (error) {
+      console.warn("Gift link data could not be loaded.", error);
+    }
+
+    return { ...defaultCardData };
+  }
+
+  const isPreview = new URLSearchParams(window.location.search).get("preview") === "1";
+
+  if (!isPreview) {
+    return { ...defaultCardData };
+  }
+
+  try {
+    const previewData = {
+      recipientName: sessionStorage.getItem("recipientName"),
+      message: sessionStorage.getItem("message"),
+      senderName: sessionStorage.getItem("senderName")
+    };
+
+    if (isValidCardData(previewData)) {
+      return normalizeCardData(previewData);
+    }
+  } catch (error) {
+    console.warn("Card preview data could not be loaded.", error);
+  }
+
+  return { ...defaultCardData };
+}
+
+const cardData = loadCardData();
 
 const scenes = Array.from(document.querySelectorAll(".scene"));
 const scene1 = document.querySelector(".scene-1");
 const scene2 = document.querySelector(".scene-2");
 const scene3 = document.querySelector(".scene-3");
 const scene4 = document.querySelector(".scene-4");
+const scene5 = document.querySelector(".scene-5");
 const noteCovers = Array.from(document.querySelectorAll(".note-cover"));
 const music = document.getElementById("birthdayMusic");
 const musicToggle = document.getElementById("musicToggle");
 const finalName = document.getElementById("finalName");
 const confettiLayer = document.getElementById("confettiLayer");
+const readMessageButton = document.getElementById("readMessageButton");
 const replayButton = document.getElementById("replayButton");
+const messageGreeting = document.getElementById("messageGreeting");
+const messageBody = document.getElementById("messageBody");
+const messageSender = document.getElementById("messageSender");
+const messageArea = document.querySelector(".message-area");
+const messageContent = document.querySelector(".message-content");
 
 let currentScene = 1;
 let hasStarted = false;
@@ -29,19 +123,51 @@ const openedNotes = new Set();
 
 function renderFinalName() {
   const recipientName = cardData.recipientName.trim();
-  const nameLength = recipientName.length;
 
   finalName.textContent = recipientName;
-  finalName.classList.remove("name-short", "name-medium", "name-long", "name-extra-long");
+  fitText(finalName, {
+    maxFontSize: Math.min(70, finalName.parentElement.clientWidth * 0.155),
+    minFontSize: 25
+  });
+}
 
-  if (recipientName.includes("&") || nameLength > 14) {
-    finalName.classList.add("name-extra-long");
-  } else if (nameLength <= 6) {
-    finalName.classList.add("name-short");
-  } else if (nameLength <= 10) {
-    finalName.classList.add("name-medium");
-  } else if (nameLength <= 14) {
-    finalName.classList.add("name-long");
+function renderMessage() {
+  messageGreeting.textContent = `Dear ${cardData.recipientName},`;
+  messageBody.textContent = cardData.message;
+  messageSender.textContent = cardData.senderName;
+  messageArea.classList.toggle("is-long", cardData.message.length >= 160);
+  fitMessageCard();
+}
+
+function fitText(element, { maxFontSize, minFontSize }) {
+  element.style.fontSize = `${maxFontSize}px`;
+
+  while (
+    element.style.fontSize !== `${minFontSize}px` &&
+    (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)
+  ) {
+    const nextSize = Math.max(minFontSize, parseFloat(element.style.fontSize) - 1);
+    element.style.fontSize = `${nextSize}px`;
+  }
+}
+
+function fitMessageCard() {
+  const maximumSize = messageArea.classList.contains("is-long")
+    ? Math.min(16, scene5.clientWidth * 0.04)
+    : Math.min(17.5, scene5.clientWidth * 0.044);
+  const minimumSize = 11.5;
+
+  messageContent.style.fontSize = `${maximumSize}px`;
+
+  while (
+    parseFloat(messageContent.style.fontSize) > minimumSize &&
+    messageContent.scrollHeight > messageArea.clientHeight + 1
+  ) {
+    const nextSize = Math.max(
+      minimumSize,
+      parseFloat(messageContent.style.fontSize) - 0.5
+    );
+    messageContent.style.fontSize = `${nextSize}px`;
   }
 }
 
@@ -145,7 +271,7 @@ function resetCard() {
   });
 
   if (confettiLayer) {
-    confettiLayer.innerHTML = "";
+    confettiLayer.replaceChildren();
   }
 
   music.currentTime = 0;
@@ -179,10 +305,21 @@ noteCovers.forEach((noteCover) => {
   noteCover.addEventListener("click", () => openNote(noteCover));
 });
 
+readMessageButton.addEventListener("click", (event) => {
+  event.stopPropagation();
+  showScene(5);
+});
+
 replayButton.addEventListener("click", (event) => {
   event.stopPropagation();
   resetCard();
 });
 
 renderFinalName();
+renderMessage();
 updateMusicButton();
+
+window.addEventListener("resize", () => {
+  renderFinalName();
+  fitMessageCard();
+});
