@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Try the Birthday Card Demo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .demo-intro {
+        position: fixed;
+        z-index: 100;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(255, 196, 220, 0.78), transparent 30%),
+          radial-gradient(circle at 90% 22%, rgba(207, 226, 255, 0.72), transparent 28%),
+          linear-gradient(180deg, #fff9fc, #fff1f7);
+      }
+
+      .demo-intro[hidden] {
+        display: none;
+      }
+
+      .demo-intro-card {
+        width: min(100%, 520px);
+        padding: clamp(28px, 7vw, 44px);
+        border: 1px solid rgba(207, 116, 157, 0.24);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.96);
+        color: #422b38;
+        text-align: center;
+        box-shadow: 0 18px 50px rgba(128, 61, 91, 0.16);
+      }
+
+      .demo-intro-card h1 {
+        margin: 0 0 18px;
+        color: #a82d67;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(1.9rem, 8vw, 2.7rem);
+        line-height: 1.12;
+      }
+
+      .demo-intro-card p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .demo-intro-card p + p {
+        margin-top: 14px;
+      }
+
+      .demo-start-button {
+        width: 100%;
+        min-height: 52px;
+        margin-top: 28px;
+        padding: 13px 22px;
+        border: 0;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #dd4b91, #b92f70);
+        color: #ffffff;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 800;
+        box-shadow: 0 9px 22px rgba(174, 43, 104, 0.24);
+        cursor: pointer;
+      }
+
+      .demo-start-button:focus-visible {
+        outline: 3px solid rgba(168, 45, 103, 0.3);
+        outline-offset: 3px;
+      }
+
+      .demo-start-button:active {
+        transform: scale(0.985);
+      }
+
+      .phone-frame {
+        visibility: hidden;
+      }
+
+      body.demo-started .phone-frame {
+        visibility: visible;
+      }
+    </style>
+  </head>
+  <body>
+    <section id="demoIntro" class="demo-intro" aria-labelledby="demoTitle">
+      <div class="demo-intro-card">
+        <h1 id="demoTitle">Try the Birthday Card Demo</h1>
+        <p>This demo lets you check the card on your device before purchasing.</p>
+        <p>The purchased version allows you to add your own recipient name, message, and sender name.</p>
+        <button id="startDemoButton" class="demo-start-button" type="button">Start Demo</button>
+      </div>
+    </section>
+
+    <main class="phone-frame" aria-label="Birthday card demo">
+      <audio id="birthdayMusic" src="../assets/music.mp3" preload="auto" loop></audio>
+
+      <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false">Music OFF</button>
+
+      <section class="scene scene-1 is-active" data-scene="1" aria-label="Birthday surprise cover">
+        <img src="../assets/scene1-cover.png" alt="" class="scene-image" draggable="false" />
+        <div class="tap-pulse" aria-hidden="true"></div>
+      </section>
+
+      <section class="scene scene-2" data-scene="2" aria-label="Gift box opening">
+        <img src="../assets/scene2-popout.png" alt="" class="scene-image" draggable="false" />
+      </section>
+
+      <section class="scene scene-3" data-scene="3" aria-label="Birthday notes">
+        <img src="../assets/scene3-notes.png" alt="" class="scene-image" draggable="false" />
+
+        <button class="note-cover note-cover-pink" type="button" data-note="0" aria-label="Open pink birthday note">
+          <span class="note-icon" aria-hidden="true">♡</span>
+          <span class="note-mark" aria-hidden="true">✓</span>
+        </button>
+        <button class="note-cover note-cover-yellow" type="button" data-note="1" aria-label="Open yellow birthday note">
+          <span class="note-icon" aria-hidden="true">★</span>
+          <span class="note-mark" aria-hidden="true">✓</span>
+        </button>
+        <button class="note-cover note-cover-blue" type="button" data-note="2" aria-label="Open blue birthday note">
+          <span class="note-icon" aria-hidden="true">♡</span>
+          <span class="note-mark" aria-hidden="true">✓</span>
+        </button>
+      </section>
+
+      <section class="scene scene-4" data-scene="4" aria-label="Happy Birthday finale">
+        <img src="../assets/scene4-final.png" alt="" class="scene-image" draggable="false" />
+        <div id="finalName" class="final-name" aria-label="Birthday recipient name"></div>
+        <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+        <button id="readMessageButton" class="replay-button" type="button">Read Your Message</button>
+      </section>
+
+      <section class="scene scene-5" data-scene="5" aria-label="Your birthday message">
+        <img src="../assets/scene5-message.png" alt="" class="scene-image" draggable="false" />
+        <div class="message-area">
+          <div class="message-content">
+            <p id="messageGreeting" class="message-greeting"></p>
+            <p id="messageBody" class="message-body"></p>
+            <p class="message-signoff">
+              <span>With love,</span>
+              <span id="messageSender" class="message-sender"></span>
+            </p>
+          </div>
+        </div>
+        <button id="replayButton" class="replay-button scene-5-replay" type="button">Replay</button>
+      </section>
+    </main>
+
+    <script>
+      if (window.location.search || window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
+      const demoIntro = document.getElementById("demoIntro");
+      const startDemoButton = document.getElementById("startDemoButton");
+
+      startDemoButton.addEventListener("click", () => {
+        demoIntro.hidden = true;
+        document.body.classList.add("demo-started");
+      });
+    </script>
+    <script src="../script.js"></script>
+  </body>
+</html>
